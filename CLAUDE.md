@@ -8,13 +8,20 @@ Keep your replies concise, simple and short. Focus on conveying the key informat
 ## Code quality rules
 
 - **Function size**: no function or method body longer than 20 lines (the signature and closing brace don't count). Split long logic into well-named private helpers. This applies to non-widget code only. Widget code (`build` methods, widget classes) follows the `flutter-widget-best-practices` skill instead: a widget class is at most 200 lines and a widget file at most 300 lines. Generated files (`*.g.dart`, `*.config.dart`, generated l10n) are exempt.
+- **Comments**: write a comment only when the code alone would be ambiguous, such as a non-obvious *why*, a workaround, or a business rule reference (e.g. `spec.md §7 Rule 4`). Don't restate what the code does. Make unclear code clear by renaming or extracting first. No commented-out code, and no TODOs without context.
+- **Design principles**:
+  - DRY: keep shared logic in one place (e.g. one date-normalization helper, `safeCall` for exception mapping). Don't copy code between features.
+  - YAGNI: build only what `spec.md` requires now. No speculative parameters, abstractions or packages.
+  - KISS: use the simplest solution that works. Add an abstraction only once there is a second real use.
+  - SoC: one concern per layer, class and file (see Clean Architecture below).
+  - SSOT: each fact lives in one place. `spec.md` holds requirements, Figma → `AppColors` holds colors, ARB files hold UI text, and "done today" is derived from `completedDates`, never stored separately. Generated files are regenerated, never edited.
 - **SOLID**, applied to functions, classes and modules:
   - Single responsibility: one reason to change per class or function (e.g. one usecase per action).
   - Open/closed: extend by adding classes, not by editing working ones (e.g. a new `ExceptionMapper`).
   - Liskov substitution: subclasses keep the base contract (e.g. every `AppFailure` subtype).
   - Interface segregation: small, focused interfaces. No class depends on methods it doesn't use.
   - Dependency inversion: depend on abstractions (repository interfaces in `domain/`), wired through `get_it`/`injectable`.
-- **Clean Architecture and separation of concerns**:
+- **Clean Architecture** (SoC across layers):
   - `domain/`: entities, repository interfaces and usecases. Pure Dart, with no Flutter, Hive or `data/` imports.
   - `data/`: models, datasources and repository implementations. It maps models to entities and is the only layer that catches exceptions (`safeCall`).
   - `presentation/`: cubits, screens and widgets. Cubits call usecases only, never datasources or repositories directly. No business rules in widgets.
