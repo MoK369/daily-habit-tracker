@@ -46,3 +46,6 @@ app.*.map.json
 
 # claude
 .claude/settings.local.json
+
+# FVM Version Cache
+.fvm/

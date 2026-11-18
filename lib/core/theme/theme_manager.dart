@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:injectable/injectable.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../errors/exceptions.dart';
 import '../secure_storage/secure_storage_keys.dart';

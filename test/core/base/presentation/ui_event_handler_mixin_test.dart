@@ -4,9 +4,9 @@ import 'package:claude_code/core/base/presentation/ui_event_handler_mixin.dart';
 import 'package:claude_code/core/errors/app_failure.dart';
 import 'package:claude_code/core/l10n/app_localizations.dart';
 import 'package:claude_code/core/theme/app_theme.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 sealed class TestUiEvent extends BaseUiEvent {
   const TestUiEvent();
