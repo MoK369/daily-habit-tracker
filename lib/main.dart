@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'core/constants/app_constants.dart';
+import 'core/database/hive_database.dart';
 import 'core/di/injection.dart';
 import 'core/l10n/app_localizations.dart';
 import 'core/l10n/locale_manager.dart';
@@ -10,6 +11,7 @@ import 'core/theme/theme_manager.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await initHive();
   await configureDependencies();
   await Future.wait([
     getIt<ThemeManager>().init(),
