@@ -20,6 +20,7 @@ Keep your replies concise, simple and short. Focus on conveying the key informat
   - Open/closed: extend by adding classes, not by editing working ones (e.g. a new `ExceptionMapper`).
   - Liskov substitution: subclasses keep the base contract (e.g. every `AppFailure` subtype).
   - Interface segregation: small, focused interfaces. No class depends on methods it doesn't use.
+  - Interface files: an interface always lives in its own file, separate from its implementation (`x.dart` holds `abstract interface class X`, `x_impl.dart` holds `class XImpl implements X`). This forces implementations to use `implements`, and consumers import only the interface.
   - Dependency inversion: depend on abstractions (repository interfaces in `domain/`), wired through `get_it`/`injectable`.
 - **Clean Architecture** (SoC across layers):
   - `domain/`: entities, repository interfaces and usecases. Pure Dart, with no Flutter, Hive or `data/` imports.
@@ -32,6 +33,7 @@ Keep your replies concise, simple and short. Focus on conveying the key informat
 - Keep unit-test line coverage at **70% or higher**, measured with `flutter test --coverage` (`coverage/lcov.info`). Generated files don't count.
 - Not every function needs a test. Cover the important ones first: usecases, business rules (streaks, date normalization, unique names, validation), repositories, mappers and cubits.
 - New feature code ships with tests for its important logic, so coverage never drops below 70%.
+- Mock collaborators only with Mockito-generated mocks (`@GenerateNiceMocks`, then `dart run build_runner build`), never hand-written fakes. Test cubits with `blocTest` on a real cubit. Follow the `dart-unit-testing-mockito` skill.
 
 ## Third-party packages and documentation
 
@@ -52,7 +54,7 @@ A "Daily Habit Tracker" MVP: users create habits, mark daily completion, and see
 
 ```bash
 flutter pub get                 # install dependencies after editing pubspec.yaml
-dart run build_runner build     # regenerate DI config after changing injectable classes
+dart run build_runner build     # regenerate DI config and *.mocks.dart after changing injectable classes, interfaces or MockSpecs
 flutter gen-l10n                # regenerate AppLocalizations after changing ARB files
 flutter run                     # run on a connected device/emulator
 flutter analyze                 # static analysis (uses analysis_options.yaml / flutter_lints)

@@ -165,7 +165,7 @@ class _HomeScreenState extends State<HomeScreen>
 
 ## 7. Testing
 
-**Cubit:** mock the usecases. Start listening **before** the action, because the stream is broadcast and drops events sent while nothing listens.
+**Cubit:** mock the usecases with Mockito-generated mocks and check states with `blocTest` (see `dart-unit-testing-mockito`). Start listening **before** the action, because the stream is broadcast and drops events sent while nothing listens.
 
 ```dart
 final events = expectLater(
