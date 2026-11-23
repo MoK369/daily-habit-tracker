@@ -123,6 +123,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something unexpected happened. Please try again.'**
   String get unexpectedErrorMessage;
+
+  /// Snackbar shown after a new habit is saved
+  ///
+  /// In en, this message translates to:
+  /// **'Habit added.'**
+  String get habitAddedMessage;
 }
 
 class _AppLocalizationsDelegate

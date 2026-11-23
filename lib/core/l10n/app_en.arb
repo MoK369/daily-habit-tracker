@@ -19,5 +19,9 @@
   "unexpectedErrorMessage": "Something unexpected happened. Please try again.",
   "@unexpectedErrorMessage": {
     "description": "Fallback error shown when a failure doesn't match a known category"
+  },
+  "habitAddedMessage": "Habit added.",
+  "@habitAddedMessage": {
+    "description": "Snackbar shown after a new habit is saved"
   }
 }

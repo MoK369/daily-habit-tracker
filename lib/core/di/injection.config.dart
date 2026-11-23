@@ -36,6 +36,8 @@ import 'package:claude_code/features/habits/domain/repositories/habits_repositor
     as _i218;
 import 'package:claude_code/features/habits/domain/usecases/add_habit_usecase.dart'
     as _i181;
+import 'package:claude_code/features/habits/presentation/add_habit/cubit/add_habit_cubit.dart'
+    as _i188;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart' as _i558;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
@@ -83,6 +85,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i181.AddHabitUseCase>(
       () => _i181.AddHabitUseCase(gh<_i218.HabitsRepository>()),
+    );
+    gh.factory<_i188.AddHabitCubit>(
+      () => _i188.AddHabitCubit(gh<_i181.AddHabitUseCase>()),
     );
     return this;
   }

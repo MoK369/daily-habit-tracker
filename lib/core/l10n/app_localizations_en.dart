@@ -24,4 +24,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get unexpectedErrorMessage =>
       'Something unexpected happened. Please try again.';
+
+  @override
+  String get habitAddedMessage => 'Habit added.';
 }
