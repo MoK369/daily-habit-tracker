@@ -118,7 +118,7 @@ blocTest<AddHabitCubit, AddHabitState>(
   'emits loading then success when the habit is saved',
   setUp: () => when(addHabit(any)).thenAnswer((_) async => SuccessResponse(habit)),
   build: () => AddHabitCubit(addHabit),
-  act: (cubit) => cubit.submit('Read'),
+  act: (cubit) => cubit.onIntent(const SubmitHabit('Read')),
   expect: () => [
     isA<AddHabitState>().having((s) => s.save.status, 'status', BaseStatus.loading),
     isA<AddHabitState>().having((s) => s.save.status, 'status', BaseStatus.success),

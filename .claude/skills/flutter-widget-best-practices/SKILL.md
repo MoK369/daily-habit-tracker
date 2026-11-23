@@ -67,7 +67,7 @@ class _HomeHeader extends StatelessWidget {
 
 ## 3. State management in widgets
 
-- Feature state comes from `HabitsCubit`. App-level state (theme, locale) comes from `provider`. Widgets don't call repositories, datasources or usecases directly.
+- Feature state comes from the screen's own cubit (e.g. `HomeCubit`), and the UI triggers actions only through `cubit.onIntent(...)`. App-level state (theme, locale) comes from `provider`. Widgets don't call repositories, datasources or usecases directly.
 - Narrow your rebuilds:
   - `BlocBuilder` with `buildWhen: (prev, curr) => ...` when only some state changes matter.
   - `BlocSelector` / `context.select` to rebuild on one value, such as a single habit or a count. Selected values must be immutable or have value equality.
