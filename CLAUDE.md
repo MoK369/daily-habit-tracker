@@ -25,7 +25,7 @@ Keep your replies concise, simple and short. Focus on conveying the key informat
 - **Clean Architecture** (SoC across layers):
   - `domain/`: entities, repository interfaces and usecases. Pure Dart, with no Flutter, Hive or `data/` imports.
   - `data/`: models, datasources and repository implementations. It maps models to entities and is the only layer that catches exceptions (`safeCall`).
-  - `presentation/`: cubits, screens and widgets. Cubits call usecases only, never datasources or repositories directly. No business rules in widgets.
+  - `presentation/`: cubits, screens and widgets. Cubits call usecases only, never datasources or repositories directly. No business rules in widgets, except input-format validation through `Form` + `AppValidators` (`lib/core/validators/`), which returns `ValidationError` enums that are localized in the UI.
   - Dependencies point inward only: presentation → domain ← data.
 
 ## Testing
@@ -156,6 +156,6 @@ The palette comes from the Figma "Color Palette" frame. It lives in three files 
 - One completion record per calendar day — normalize timestamps to date-only before storing/comparing (see spec.md §7 Rule 3).
 - Current streak counts backward, stopping at the first missed day; if today isn't completed yet, counting starts from yesterday (grace day, spec.md §7 Rule 4).
 - Nothing resets at midnight. "Done today" is derived from `completedDates`. The home screen reloads on app resume and at local midnight when the date changed (spec.md §7 Rule 5).
-- Name validation: required, ≤ 50 characters.
+- Name validation: required (`AppValidators` in the form), ≤ 50 characters (`maxLength` enforcement). Usecases don't validate input format. Uniqueness is checked by the repository.
 
 Full functional requirements, UI mockups, and the suggested build order are in `spec.md` §2–§13 — consult it directly rather than re-deriving requirements from scratch.

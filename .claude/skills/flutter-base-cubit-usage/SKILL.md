@@ -228,6 +228,7 @@ expect(cubit.state.save.status, BaseStatus.success); // assert state separately
 - Sending a common effect through a custom event. Use the helper.
 - Forgetting the `localizeMessage` or `onCustomUiEvent` override when the cubit sends messages or custom events. They assert in debug.
 - Hardcoding colors or route strings in overridden hooks.
+- Validating input format (empty, length, regex) in the cubit or a usecase. Use `Form` + `AppValidators` in the view and send the submit intent only when the form is valid. Validate in the cubit only when the rule depends on cubit state.
 
 ## Verify
 

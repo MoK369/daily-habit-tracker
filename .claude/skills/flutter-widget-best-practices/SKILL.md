@@ -74,7 +74,7 @@ class _HomeHeader extends StatelessWidget {
   - Put the builder as low in the tree as possible, not around the whole `Scaffold`.
 - Side effects (snackbars, navigation, dialogs) are UI events from `BaseCubit`, handled by `UiEventHandlerMixin` on the screen's `State` (subscribed in `initState`). Don't use `BlocListener`/`BlocConsumer` for them, and never trigger them in `builder`.
 - Use `context.read` in callbacks and `context.watch`/`select` only inside `build`.
-- No business rules in widgets: no validation logic, streak math or date normalization. Widgets show state and forward user intent to the cubit.
+- No business rules in widgets: no streak math, date normalization or data-dependent checks. Widgets show state and forward user intent to the cubit. Input-format validation is the one exception, and it goes through `Form` + `AppValidators` (see §5).
 
 ## 4. Theme, text and localization
 
@@ -85,9 +85,31 @@ Follow the "Theme and colors" section of `CLAUDE.md`. In short:
 - Style components through `AppTheme` component themes. Override per widget only for a one-off.
 - Use `color.withValues(alpha: …)`, not the deprecated `withOpacity`.
 - Every user-visible string comes from `AppLocalizations`. Failures are shown with `failure.localized(l10n)`.
-- Read `Theme.of(context)` and `AppLocalizations.of(context)` once at the top of `build` into locals. Don't look them up repeatedly.
+- Read every inherited lookup (`Theme.of`, `AppLocalizations.of`, `MediaQuery.of`, ...) once at the top of the widget's `build` into a local, and reuse that local everywhere in the widget, including inside nested builder closures (`BlocSelector`, `ListView.builder`) and callbacks. When a private child widget needs only a string or a value, pass it in instead of letting the child look it up again.
 
-## 5. Lists and layout
+## 5. Forms and input validation
+
+Input-format rules (required, length, regex) are checked by the form in the UI. They are not checked in usecases.
+
+- Wrap inputs in a `Form` with a `GlobalKey<FormState>` owned by a `State`. Before sending the submit intent, call `if (!_formKey.currentState!.validate()) return;`.
+- Use `autovalidateMode: AutovalidateMode.onUserInteractionIfError`. The first error shows on submit and then clears as the user fixes the input.
+- Validators live in `lib/core/validators/app_validators.dart`. They are pure Dart with no l10n import, and they return a `ValidationError?` enum value, never a string.
+- The UI turns the enum into text with `error.localized(l10n, field: l10n.xField)` from `core/validators/presentation/validation_error_localizer.dart`.
+- A new rule needs three things: a `ValidationError` value, a localizer case (the exhaustive switch enforces it) and an ARB key.
+- A field shared by several screens (`HabitNameField`) owns its validator, so the rules stay in one place.
+- Rules that need stored data, such as a unique name, stay in the repository. They come back as an `AppFailure` in cubit state and are shown with `forceErrorText: failure?.localized(l10n)`.
+- Validate in the cubit only when the check depends on cubit state.
+
+```dart
+FormField<String>(
+  validator: (v) =>
+      AppValidators.required(v)?.localized(l10n, field: l10n.habitNameField),
+  forceErrorText: duplicateFailure?.localized(l10n),
+  builder: (field) => ...,
+);
+```
+
+## 6. Lists and layout
 
 - Use `ListView.builder` (or `.separated`) for habit lists so items are built lazily. Avoid `ListView(children: list.map(...).toList())` for data of unknown size.
 - Give list items a stable key: `ValueKey(habit.id)`. `Slidable` needs one, especially for dismissible items. Never use the index as the key for items that can be deleted or reordered.
@@ -97,7 +119,7 @@ Follow the "Theme and colors" section of `CLAUDE.md`. In short:
 - Use `SizedBox` for gaps, and shared spacing constants from `core/constants/`, not magic numbers scattered around.
 - Support small screens and large text: no fixed heights on text containers, and use `Flexible`/`Expanded` with `overflow: TextOverflow.ellipsis` for long habit names.
 
-## 6. Lifecycle and resources
+## 7. Lifecycle and resources
 
 - Create controllers, `FocusNode`s and subscriptions in `initState` and dispose them in `dispose`. Never create them in `build`.
 - After an `await`:
@@ -106,21 +128,21 @@ Follow the "Theme and colors" section of `CLAUDE.md`. In short:
   - Or capture `Navigator.of(context)` / `ScaffoldMessenger.of(context)` before the `await`.
 - Every widget constructor takes `super.key` and is `const` when it can be.
 
-## 7. Structure and naming
+## 8. Structure and naming
 
 - One public widget per file. The file name is the snake_case class name (`habit_list_item.dart` → `HabitListItem`).
 - Full pages go in `features/<feature>/presentation/screens/` and pieces in `presentation/widgets/`. Widgets shared across features go in `core/` (for example `core/widgets/`).
 - Pass in only the data a widget needs (a `Habit`, a `bool`, a callback), not the whole state or cubit. That keeps it reusable, `const`-friendly and easy to test.
 - Name callbacks for intent: `onToggle`, `onEdit`, `onDelete`.
 
-## 8. Testing
+## 9. Testing
 
 - Write widget tests for important interactions: toggling the checkbox, the slidable edit/delete actions, form validation messages, and the empty, loading and error states.
 - Mock the cubit and pump the widget inside a `MaterialApp` with `AppTheme` light/dark and the `AppLocalizations` delegates, so theme and l10n lookups work.
 - Find widgets by key or semantics, not by hardcoded English text.
 - Small pure-display widgets don't each need a test. Cover screens and interactive widgets first.
 
-## 9. Review checklist
+## 10. Review checklist
 
 Before finishing any widget work, confirm:
 
@@ -129,7 +151,8 @@ Before finishing any widget work, confirm:
 - [ ] `setState` / `BlocBuilder` scope is the smallest subtree that changes.
 - [ ] Static subtrees are `const` or passed as a builder `child`.
 - [ ] No `Widget _buildX()` helpers. Extracted UI is a widget class.
-- [ ] Colors, text styles and strings come from the theme and `AppLocalizations`.
+- [ ] Colors, text styles and strings come from the theme and `AppLocalizations`, each looked up once per `build`.
+- [ ] Input validation uses `Form` + `AppValidators` (enum results localized in the UI), not usecases.
 - [ ] List items use `ListView.builder` and stable `ValueKey`s.
 - [ ] Controllers are disposed, and `mounted`/`context.mounted` is checked after every `await`.
 - [ ] `flutter analyze` is clean, and widget tests pass for interactive pieces.
