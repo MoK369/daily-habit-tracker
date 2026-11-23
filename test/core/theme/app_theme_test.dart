@@ -25,5 +25,24 @@ void main() {
       expect(theme.colorScheme.onSurface, AppColors.darkPrimaryText);
       expect(theme.extension<AppThemeColors>(), AppThemeColors.dark);
     });
+    test('component themes follow the Figma form specs', () {
+      for (final theme in [AppTheme.lightTheme, AppTheme.darkTheme]) {
+        final input = theme.inputDecorationTheme;
+        final enabled = input.enabledBorder! as OutlineInputBorder;
+        final error = input.errorBorder! as OutlineInputBorder;
+        final button = theme.filledButtonTheme.style!;
+
+        expect(enabled.borderRadius, BorderRadius.circular(12));
+        expect(error.borderSide.width, 2);
+        expect(error.borderSide.color, theme.colorScheme.error);
+        expect(button.minimumSize!.resolve({}), const Size.fromHeight(52));
+        expect(button.shape!.resolve({}), const StadiumBorder());
+        expect(theme.appBarTheme.titleTextStyle!.fontWeight, FontWeight.w600);
+        expect(
+          theme.appBarTheme.titleTextStyle!.color,
+          theme.colorScheme.onSurface,
+        );
+      }
+    });
   });
 }

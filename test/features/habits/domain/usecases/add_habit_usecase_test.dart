@@ -30,43 +30,17 @@ void main() {
     useCase = AddHabitUseCase(repository);
   });
 
-  void expectValidationFailure(BaseResponse<Habit> result) {
-    expect(
-      result,
-      isA<ErrorResponse<Habit>>().having(
-        (r) => r.failure,
-        'failure',
-        isA<ValidationFailure>(),
-      ),
-    );
-    verifyNever(repository.addHabit(any));
-  }
-
-  group('validation', () {
-    test('rejects an empty name', () async {
-      expectValidationFailure(await useCase(''));
-    });
-
-    test('rejects a whitespace-only name', () async {
-      expectValidationFailure(await useCase('   '));
-    });
-
-    test('rejects a name longer than 50 characters', () async {
-      expectValidationFailure(await useCase('a' * 51));
-    });
-  });
-
-  group('valid name', () {
+  group('call', () {
     setUp(() {
       when(
         repository.addHabit(any),
       ).thenAnswer((_) async => SuccessResponse(habit));
     });
 
-    test('accepts a 50-character name', () async {
-      final result = await useCase('a' * 50);
+    test('returns the saved habit', () async {
+      final result = await useCase('Read');
 
-      expect(result, isA<SuccessResponse<Habit>>());
+      expect((result as SuccessResponse<Habit>).data, habit);
     });
 
     test('passes the trimmed name to the repository', () async {

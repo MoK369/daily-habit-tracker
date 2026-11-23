@@ -129,6 +129,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Habit added.'**
   String get habitAddedMessage;
+
+  /// App bar title of the add habit screen
+  ///
+  /// In en, this message translates to:
+  /// **'Add habit'**
+  String get addHabitTitle;
+
+  /// Intro text on the add habit screen
+  ///
+  /// In en, this message translates to:
+  /// **'Name the habit you want to build.'**
+  String get addHabitDescription;
+
+  /// Label above the habit name field; * marks it required
+  ///
+  /// In en, this message translates to:
+  /// **'Habit Name *'**
+  String get habitNameLabel;
+
+  /// Placeholder in the empty habit name field
+  ///
+  /// In en, this message translates to:
+  /// **'Enter habit name'**
+  String get habitNameHint;
+
+  /// Helper text under the habit name field
+  ///
+  /// In en, this message translates to:
+  /// **'Required · Must be unique'**
+  String get habitNameHelper;
+
+  /// Rules shown under the habit name field when it has an error
+  ///
+  /// In en, this message translates to:
+  /// **'Use a unique name, up to 50 characters.'**
+  String get habitNameRules;
+
+  /// Label of the button that saves a habit
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get saveButton;
+
+  /// Validation error shown when a required field is empty
+  ///
+  /// In en, this message translates to:
+  /// **'{field} is required.'**
+  String fieldRequired(String field);
+
+  /// Name of the habit name field, used inside validation messages
+  ///
+  /// In en, this message translates to:
+  /// **'Habit name'**
+  String get habitNameField;
 }
 
 class _AppLocalizationsDelegate

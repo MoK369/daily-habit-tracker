@@ -1,5 +1,10 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+
+import '../../features/habits/presentation/add_habit/cubit/add_habit_cubit.dart';
+import '../../features/habits/presentation/add_habit/view/add_habit_screen.dart';
+import '../di/injection.dart';
 
 import 'route_paths.dart';
 
@@ -15,7 +20,10 @@ class AppRouter {
       ),
       GoRoute(
         path: RoutePaths.addHabit,
-        builder: (context, state) => const Placeholder(),
+        builder: (context, state) => BlocProvider(
+          create: (_) => getIt<AddHabitCubit>(),
+          child: const AddHabitScreen(),
+        ),
       ),
       GoRoute(
         path: RoutePaths.editHabitPattern,

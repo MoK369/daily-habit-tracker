@@ -23,5 +23,47 @@
   "habitAddedMessage": "Habit added.",
   "@habitAddedMessage": {
     "description": "Snackbar shown after a new habit is saved"
+  },
+  "addHabitTitle": "Add habit",
+  "@addHabitTitle": {
+    "description": "App bar title of the add habit screen"
+  },
+  "addHabitDescription": "Name the habit you want to build.",
+  "@addHabitDescription": {
+    "description": "Intro text on the add habit screen"
+  },
+  "habitNameLabel": "Habit Name *",
+  "@habitNameLabel": {
+    "description": "Label above the habit name field; * marks it required"
+  },
+  "habitNameHint": "Enter habit name",
+  "@habitNameHint": {
+    "description": "Placeholder in the empty habit name field"
+  },
+  "habitNameHelper": "Required · Must be unique",
+  "@habitNameHelper": {
+    "description": "Helper text under the habit name field"
+  },
+  "habitNameRules": "Use a unique name, up to 50 characters.",
+  "@habitNameRules": {
+    "description": "Rules shown under the habit name field when it has an error"
+  },
+  "saveButton": "Save",
+  "@saveButton": {
+    "description": "Label of the button that saves a habit"
+  },
+  "fieldRequired": "{field} is required.",
+  "@fieldRequired": {
+    "description": "Validation error shown when a required field is empty",
+    "placeholders": {
+      "field": {
+        "type": "String",
+        "example": "Habit name"
+      }
+    }
+  },
+  "habitNameField": "Habit name",
+  "@habitNameField": {
+    "description": "Name of the habit name field, used inside validation messages"
   }
 }
