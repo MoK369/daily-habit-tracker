@@ -82,8 +82,9 @@ class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
-        titleTextStyle: textTheme.headlineSmall?.copyWith(
+        titleTextStyle: textTheme.headlineMedium?.copyWith(
           fontWeight: FontWeight.w600,
+          fontSize: 24,
           color: primaryText,
         ),
       ),

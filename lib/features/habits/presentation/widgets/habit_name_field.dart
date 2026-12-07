@@ -47,6 +47,9 @@ class HabitNameField extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           TextField(
+            onTapOutside: (event) {
+              FocusManager.instance.primaryFocus?.unfocus();
+            },
             controller: controller,
             onChanged: (value) {
               field.didChange(value);

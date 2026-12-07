@@ -39,7 +39,6 @@ class _AddHabitScreenState extends State<AddHabitScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        titleSpacing: 0,
         title: Text(AppLocalizations.of(context)!.addHabitTitle),
       ),
       body: SafeArea(

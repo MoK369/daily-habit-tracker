@@ -12,7 +12,7 @@ class AppRouter {
   const AppRouter._();
 
   static final GoRouter router = GoRouter(
-    initialLocation: RoutePaths.home,
+    initialLocation: RoutePaths.addHabit,
     routes: [
       GoRoute(
         path: RoutePaths.home,
