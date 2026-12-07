@@ -20,11 +20,12 @@ Keep your replies concise, simple and short. Focus on conveying the key informat
   - Open/closed: extend by adding classes, not by editing working ones (e.g. a new `ExceptionMapper`).
   - Liskov substitution: subclasses keep the base contract (e.g. every `AppFailure` subtype).
   - Interface segregation: small, focused interfaces. No class depends on methods it doesn't use.
+  - Interface files: an interface always lives in its own file, separate from its implementation (`x.dart` holds `abstract interface class X`, `x_impl.dart` holds `class XImpl implements X`). This forces implementations to use `implements`, and consumers import only the interface.
   - Dependency inversion: depend on abstractions (repository interfaces in `domain/`), wired through `get_it`/`injectable`.
 - **Clean Architecture** (SoC across layers):
   - `domain/`: entities, repository interfaces and usecases. Pure Dart, with no Flutter, Hive or `data/` imports.
   - `data/`: models, datasources and repository implementations. It maps models to entities and is the only layer that catches exceptions (`safeCall`).
-  - `presentation/`: cubits, screens and widgets. Cubits call usecases only, never datasources or repositories directly. No business rules in widgets.
+  - `presentation/`: cubits, screens and widgets. Cubits call usecases only, never datasources or repositories directly. No business rules in widgets, except input-format validation through `Form` + `AppValidators` (`lib/core/validators/`), which returns `ValidationError` enums that are localized in the UI.
   - Dependencies point inward only: presentation → domain ← data.
 
 ## Testing
@@ -32,6 +33,7 @@ Keep your replies concise, simple and short. Focus on conveying the key informat
 - Keep unit-test line coverage at **70% or higher**, measured with `flutter test --coverage` (`coverage/lcov.info`). Generated files don't count.
 - Not every function needs a test. Cover the important ones first: usecases, business rules (streaks, date normalization, unique names, validation), repositories, mappers and cubits.
 - New feature code ships with tests for its important logic, so coverage never drops below 70%.
+- Mock collaborators only with Mockito-generated mocks (`@GenerateNiceMocks`, then `dart run build_runner build`), never hand-written fakes. Test cubits with `blocTest` on a real cubit. Follow the `dart-unit-testing-mockito` skill.
 
 ## Third-party packages and documentation
 
@@ -52,7 +54,7 @@ A "Daily Habit Tracker" MVP: users create habits, mark daily completion, and see
 
 ```bash
 flutter pub get                 # install dependencies after editing pubspec.yaml
-dart run build_runner build     # regenerate DI config after changing injectable classes
+dart run build_runner build     # regenerate DI config and *.mocks.dart after changing injectable classes, interfaces or MockSpecs
 flutter gen-l10n                # regenerate AppLocalizations after changing ARB files
 flutter run                     # run on a connected device/emulator
 flutter analyze                 # static analysis (uses analysis_options.yaml / flutter_lints)
@@ -86,14 +88,15 @@ lib/
     └── habits/
         ├── data/               # models, Hive datasources, repository implementations
         ├── domain/             # entities, repository interfaces, usecases
-        └── presentation/       # cubit, screens, widgets
+        └── presentation/       # one dir per screen (home/, add_habit/, edit_habit/), each with cubit/ + view/; shared widgets/
 └── main.dart
 ```
 
 Key decisions baked into the spec — don't deviate without checking with the user:
 
-- **State management**: `flutter_bloc` Cubit (`HabitsCubit`), not raw Bloc. A cubit's state is one immutable Equatable class that holds a `BaseState<T>` field (`lib/core/base/presentation/base_state.dart`: `status` initial/loading/success/failure, `data`, `failure`) for each action, or one field shared by several actions when that fits the logic better. This lets `BlocSelector` rebuild only the section that depends on that field. `BaseState.copyWith` keeps any argument you omit and clears `data`/`failure` when you pass `null`. For the state's own copyWith, use the typed getter + sentinel copyWith only when a nullable field must be clearable (see the `flutter-base-cubit-usage` skill). Use `provider` for simple view models / global app-level state (theme, locale) — Cubit stays for feature state.
-- **Cubit base and UI events**: every cubit extends `BaseCubit<State, UiEvent>` (`lib/core/base/presentation/`). State is for rebuilds only; one-shot effects (snackbars, navigation) go through the UiEvent stream via `showSuccess`/`showError`/`navigateTo`/... or `emitUiEvent` for screen-specific events. Cubits never build user text: success/info messages are `UiMessage` enum values (`enum XMessage implements UiMessage`), localized only in the UI by a feature extension (`message.localized(l10n)`) used from the screen's `localizeMessage` override. Screens consume them with `UiEventHandlerMixin` (subscribes in `initState`), not `BlocListener`/`BlocConsumer`. Screen-specific events are a `sealed class XUiEvent extends BaseUiEvent` handled in `onCustomUiEvent`; use `NoCustomUiEvent` when there are none. Load failures stay in state (`BaseState.failure` with status `failure`); action failures use `showError`.
+- **State management**: `flutter_bloc` Cubit, not raw Bloc. One cubit per screen (`HomeCubit`, `AddHabitCubit`, `EditHabitCubit`), in that screen's `cubit/` directory next to its `view/`. A cubit's state is one immutable Equatable class that holds a `BaseState<T>` field (`lib/core/base/presentation/base_state.dart`: `status` initial/loading/success/failure, `data`, `failure`) for each action, or one field shared by several actions when that fits the logic better. This lets `BlocSelector` rebuild only the section that depends on that field. `BaseState.copyWith` keeps any argument you omit and clears `data`/`failure` when you pass `null`. For the state's own copyWith, use the typed getter + sentinel copyWith only when a nullable field must be clearable (see the `flutter-base-cubit-usage` skill). Use `provider` for simple view models / global app-level state (theme, locale) — Cubit stays for feature state.
+- **MVI**: every cubit extends `BaseCubit<State, Intent, UiEvent>` (`lib/core/base/presentation/`). The view triggers every action by sending a `sealed class XIntent` (in `x_intent.dart`, named after the user action, data only) to `onIntent`, the cubit's only public method. Everything else in the cubit is private. `onIntent` is an exhaustive switch calling one private handler per intent. Handlers stay flat: extract a further private helper only when a handler would exceed the 20-line limit.
+- **Cubit base and UI events**: State is for rebuilds only; one-shot effects (snackbars, navigation) go through the UiEvent stream via `showSuccess`/`showError`/`navigateTo`/... or `emitUiEvent` for screen-specific events. Cubits never build user text: success/info messages are `UiMessage` enum values (`enum XMessage implements UiMessage`), localized only in the UI by a feature extension (`message.localized(l10n)`) used from the screen's `localizeMessage` override. Screens consume them with `UiEventHandlerMixin` (subscribes in `initState`), not `BlocListener`/`BlocConsumer`. Screen-specific events are a `sealed class XUiEvent extends BaseUiEvent` handled in `onCustomUiEvent`; use `NoCustomUiEvent` when there are none. Load failures stay in state (`BaseState.failure` with status `failure`); action failures use `showError`.
 - **Persistence**: Hive CE (via `hive_ce_flutter`), fully offline — no backend. `flutter_secure_storage` handles app settings (theme, language — backs `ThemeManager`/`LocaleManager`) and is reserved for future sensitive data (e.g. a PIN/passcode lock), kept separate from Hive's habit data.
 - **Dependency injection**: `get_it` + `injectable` (code-generated registration).
 - **Localization**: Flutter's official `gen-l10n` (ARB files in `lib/core/l10n/`, `l10n.yaml` config, generated `AppLocalizations`) — no third-party i18n package.
@@ -153,6 +156,6 @@ The palette comes from the Figma "Color Palette" frame. It lives in three files 
 - One completion record per calendar day — normalize timestamps to date-only before storing/comparing (see spec.md §7 Rule 3).
 - Current streak counts backward, stopping at the first missed day; if today isn't completed yet, counting starts from yesterday (grace day, spec.md §7 Rule 4).
 - Nothing resets at midnight. "Done today" is derived from `completedDates`. The home screen reloads on app resume and at local midnight when the date changed (spec.md §7 Rule 5).
-- Name validation: required, ≤ 50 characters.
+- Name validation: required (`AppValidators` in the form), ≤ 50 characters (`maxLength` enforcement). Usecases don't validate input format. Uniqueness is checked by the repository.
 
 Full functional requirements, UI mockups, and the suggested build order are in `spec.md` §2–§13 — consult it directly rather than re-deriving requirements from scratch.

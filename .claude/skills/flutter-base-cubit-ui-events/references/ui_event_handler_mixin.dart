@@ -15,7 +15,7 @@ mixin UiEventHandlerMixin<W extends StatefulWidget, E extends BaseUiEvent>
     on State<W> {
   StreamSubscription<BaseUiEvent>? _uiEventSubscription;
 
-  BaseCubit<Object?, E> get uiEventCubit;
+  BaseCubit<Object?, Object?, E> get uiEventCubit;
 
   @override
   void initState() {

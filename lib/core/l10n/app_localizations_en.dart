@@ -24,4 +24,36 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get unexpectedErrorMessage =>
       'Something unexpected happened. Please try again.';
+
+  @override
+  String get habitAddedMessage => 'Habit added.';
+
+  @override
+  String get addHabitTitle => 'Add habit';
+
+  @override
+  String get addHabitDescription => 'Name the habit you want to build.';
+
+  @override
+  String get habitNameLabel => 'Habit Name *';
+
+  @override
+  String get habitNameHint => 'Enter habit name';
+
+  @override
+  String get habitNameHelper => 'Required · Must be unique';
+
+  @override
+  String get habitNameRules => 'Use a unique name, up to 50 characters.';
+
+  @override
+  String get saveButton => 'Save';
+
+  @override
+  String fieldRequired(String field) {
+    return '$field is required.';
+  }
+
+  @override
+  String get habitNameField => 'Habit name';
 }
