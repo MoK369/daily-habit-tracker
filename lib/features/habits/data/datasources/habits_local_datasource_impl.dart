@@ -13,15 +13,21 @@ class HabitsLocalDataSourceImpl implements HabitsLocalDataSource {
   @override
   Future<bool> existsByName(String name) async {
     final key = _normalizeName(name);
-    final box = await _habitsBox.box();
-    return box.values.any((habit) => _normalizeName(habit.name) == key);
+    return _habitsBox.box.values.any(
+      (habit) => _normalizeName(habit.name) == key,
+    );
   }
 
   @override
   Future<void> put(HabitModel habit) async {
-    final box = await _habitsBox.box();
-    await box.put(habit.id, habit);
+    await _habitsBox.box.put(habit.id, habit);
   }
 
   String _normalizeName(String name) => name.trim().toLowerCase();
+
+  @override
+  List<HabitModel> getAll() {
+    return _habitsBox.box.values.toList()
+      ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+  }
 }

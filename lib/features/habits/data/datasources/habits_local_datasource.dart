@@ -5,4 +5,5 @@ abstract interface class HabitsLocalDataSource {
   Future<bool> existsByName(String name);
 
   Future<void> put(HabitModel habit);
+  List<HabitModel> getAll();
 }

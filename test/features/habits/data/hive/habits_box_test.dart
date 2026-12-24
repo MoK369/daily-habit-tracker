@@ -18,19 +18,23 @@ void main() {
 
   tearDown(() => tearDownTestHive(dir));
 
-  test('opens the habits box on first call', () async {
+  test('opens the habits box', () async {
     expect(Hive.isBoxOpen(DatabaseConstants.habitsBoxName), isFalse);
 
-    final box = await habitsBox.box();
+    final box = await habitsBox.openBox();
 
     expect(box.isOpen, isTrue);
     expect(box.name, DatabaseConstants.habitsBoxName);
   });
 
-  test('returns the already open box on later calls', () async {
-    final first = await habitsBox.box();
-    final second = await habitsBox.box();
+  test('returns the already open box if opened on app start', () async {
+    final first = await habitsBox.openBox();
+    final second = habitsBox.box;
 
     expect(identical(first, second), isTrue);
+  });
+
+  test('throws StateError if the box wasn\'t opened on app start', () async {
+    expect(() => habitsBox.box, throwsStateError);
   });
 }

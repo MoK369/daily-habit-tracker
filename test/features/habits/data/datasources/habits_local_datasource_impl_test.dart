@@ -22,6 +22,7 @@ void main() {
   setUp(() async {
     dir = await setUpTestHive();
     habitsBox = HabitsBox();
+    await habitsBox.openBox();
     dataSource = HabitsLocalDataSourceImpl(habitsBox);
   });
 
@@ -30,7 +31,7 @@ void main() {
   test('put stores the habit under its id', () async {
     await dataSource.put(_habit('id-1', 'Read'));
 
-    final stored = (await habitsBox.box()).get('id-1');
+    final stored = habitsBox.box.get('id-1');
     expect(stored?.name, 'Read');
     expect(stored?.completedDates, [DateTime(2026, 7, 29)]);
   });

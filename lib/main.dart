@@ -18,6 +18,7 @@ void main() async {
     getIt<ThemeManager>().init(),
     getIt<LocaleManager>().init(),
   ]);
+  await openInstantBoxes();
   runApp(const MyApp());
 }
 

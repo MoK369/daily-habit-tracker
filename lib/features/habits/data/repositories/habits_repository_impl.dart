@@ -5,6 +5,7 @@ import '../../../../core/base/base_response.dart';
 import '../../../../core/base/safe_call_mixin.dart';
 import '../../../../core/errors/error_handler.dart';
 import '../../../../core/errors/exceptions.dart';
+import '../../../../core/utils/date_time_extension.dart';
 import '../../domain/entities/habit.dart';
 import '../../domain/repositories/habits_repository.dart';
 import '../datasources/habits_local_datasource.dart';
@@ -28,10 +29,17 @@ class HabitsRepositoryImpl with SafeCallMixin implements HabitsRepository {
     final habit = HabitModel(
       id: _uuid.v4(),
       name: name,
-      createdAt: DateTime.now(),
+      createdAt: DateTime.now().normalizedToYearMonthDay,
       completedDates: [],
     );
     await _local.put(habit);
     return habit.toEntity();
   });
+
+  @override
+  Future<BaseResponse<List<Habit>>> getHabits() {
+    return safeCall(() {
+      return _local.getAll().map((e) => e.toEntity()).toList();
+    });
+  }
 }
