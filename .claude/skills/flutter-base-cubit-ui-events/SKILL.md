@@ -62,7 +62,7 @@ Then pick adaptations from the table below.
 Copy them from `references/` into the target folder, then apply the adaptations:
 
 - `references/base_ui_event.dart`: `BaseUiEvent`, `UiMessage`, `CommonUiEvent` and its children, `NoCustomUiEvent`
-- `references/base_cubit.dart`: `BaseCubit<S, E extends BaseUiEvent>`
+- `references/base_cubit.dart`: `BaseCubit<S, I, E extends BaseUiEvent>` with the abstract `onIntent(I)`
 - `references/ui_event_handler_mixin.dart`: `UiEventHandlerMixin<W, E>`
 
 Fix the relative imports (`app_failure.dart`, `app_failure_localizer.dart`, `app_localizations.dart`, `app_theme_colors.dart`) to the target's paths.
@@ -81,7 +81,7 @@ Change these assertions to strings that exist in the target.
 
 Add a short rule to the project's `CLAUDE.md` (or its contributor docs), and update any widget guideline that says side effects go in `BlocListener`:
 
-> Every cubit extends `BaseCubit<State, UiEvent>`. State is for rebuilds only. One-shot effects go through `showSuccess` / `showError` / `navigateTo` / ... or `emitUiEvent`. Cubits never build user text: messages are `UiMessage` enum values, localized only in the UI. Screens use `UiEventHandlerMixin`, not `BlocListener` / `BlocConsumer`. Load failures stay in state, and action failures use `showError`.
+> Every cubit extends `BaseCubit<State, Intent, UiEvent>` and follows MVI: the view sends a sealed `XIntent` to `onIntent`, the cubit's only public method, and every handler is private. State is for rebuilds only. One-shot effects go through `showSuccess` / `showError` / `navigateTo` / ... or `emitUiEvent`. Cubits never build user text: messages are `UiMessage` enum values, localized only in the UI. Screens use `UiEventHandlerMixin`, not `BlocListener` / `BlocConsumer`. Load failures stay in state, and action failures use `showError`.
 
 ### 6. Verify
 
@@ -95,7 +95,8 @@ flutter test
 
 - **`BaseUiEvent` is `abstract`, not `sealed`.** A sealed class can only be extended in its own library, and screens extend it from feature folders. Don't use `part` to work around this: core would then list every feature's file, the dependency would point the wrong way, and core would change for every new screen.
 - **`CommonUiEvent` is `sealed`,** so the mixin's switch is exhaustive. Add a common event by adding a subclass, a `BaseCubit` helper and a mixin case. The compiler then points at the missing case.
-- **`NoCustomUiEvent` has a private constructor.** It is only a type argument: `BaseCubit<S, NoCustomUiEvent>`.
+- **`NoCustomUiEvent` has a private constructor.** It is only a type argument: `BaseCubit<S, I, NoCustomUiEvent>`.
+- **`onIntent(I)` is abstract and the only public entry point (MVI).** The UI sends a sealed intent; every handler stays private. It returns a `Future` so the UI and tests can await it. `I` is unconstrained, so each screen's sealed intent class needs no base type.
 - **The controller is a broadcast stream.** A remounted screen can subscribe again without the "Stream has already been listened to" error. Events sent while nothing listens are dropped, which is right for one-shot effects.
 - **`_add` does nothing once the cubit is closed.** `close()` closes the controller, then calls `super.close()`.
 - **Common helpers are `@protected`.** Only the cubit sends events. `emitUiEvent(E)` is typed, so a cubit can't send another screen's events.

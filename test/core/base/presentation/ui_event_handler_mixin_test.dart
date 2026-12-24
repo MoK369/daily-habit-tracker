@@ -18,17 +18,22 @@ final class Ping extends TestUiEvent {
 
 enum TestMessage implements UiMessage { saved, welcome }
 
-class TestCubit extends BaseCubit<int, TestUiEvent> {
+enum TestIntent { ping, success, info, error, openDetails, goHome, back, bump }
+
+class TestCubit extends BaseCubit<int, TestIntent, TestUiEvent> {
   TestCubit() : super(0);
 
-  void ping() => emitUiEvent(const Ping());
-  void success() => showSuccess(TestMessage.saved);
-  void info() => showInfo(TestMessage.welcome);
-  void error() => showError(const DuplicateNameFailure());
-  void openDetails() => navigateTo('/details');
-  void goHome() => replaceWith('/');
-  void back() => navigateBack(result: 'done');
-  void bump() => emit(state + 1);
+  @override
+  Future<void> onIntent(TestIntent intent) async => switch (intent) {
+    TestIntent.ping => emitUiEvent(const Ping()),
+    TestIntent.success => showSuccess(TestMessage.saved),
+    TestIntent.info => showInfo(TestMessage.welcome),
+    TestIntent.error => showError(const DuplicateNameFailure()),
+    TestIntent.openDetails => navigateTo('/details'),
+    TestIntent.goHome => replaceWith('/'),
+    TestIntent.back => navigateBack(result: 'done'),
+    TestIntent.bump => emit(state + 1),
+  };
 }
 
 class TestScreen extends StatefulWidget {
@@ -44,7 +49,7 @@ class TestScreen extends StatefulWidget {
 class _TestScreenState extends State<TestScreen>
     with UiEventHandlerMixin<TestScreen, TestUiEvent> {
   @override
-  BaseCubit<Object?, TestUiEvent> get uiEventCubit => widget.cubit;
+  BaseCubit<Object?, Object?, TestUiEvent> get uiEventCubit => widget.cubit;
 
   @override
   void onCustomUiEvent(TestUiEvent event) => switch (event) {
@@ -102,40 +107,40 @@ void main() {
     return router;
   }
 
-  Future<void> send(WidgetTester tester, VoidCallback action) async {
-    action();
+  Future<void> send(WidgetTester tester, TestIntent intent) async {
+    await cubit.onIntent(intent);
     await tester.pumpAndSettle();
   }
 
   testWidgets('shows success and info snackbars', (tester) async {
     await pumpApp(tester);
-    await send(tester, cubit.success);
+    await send(tester, TestIntent.success);
     expect(find.text('Saved'), findsOneWidget);
-    await send(tester, cubit.info);
+    await send(tester, TestIntent.info);
     expect(find.text('Daily Habit Tracker'), findsOneWidget);
     expect(find.text('Saved'), findsNothing);
   });
 
   testWidgets('shows the localized failure text', (tester) async {
     await pumpApp(tester);
-    await send(tester, cubit.error);
+    await send(tester, TestIntent.error);
     expect(find.text('A habit with this name already exists.'), findsOneWidget);
   });
 
   testWidgets('routes custom events to onCustomUiEvent once', (tester) async {
     await pumpApp(tester);
-    await send(tester, cubit.ping);
-    await send(tester, cubit.bump);
+    await send(tester, TestIntent.ping);
+    await send(tester, TestIntent.bump);
     expect(pings, 1);
   });
 
   testWidgets('navigates back and replaces the route', (tester) async {
     final router = await pumpApp(tester);
-    await send(tester, cubit.back);
+    await send(tester, TestIntent.back);
     expect(find.text('home'), findsOneWidget);
     router.go('/details');
     await tester.pumpAndSettle();
-    await send(tester, cubit.goHome);
+    await send(tester, TestIntent.goHome);
     expect(find.text('home'), findsOneWidget);
   });
 
@@ -146,14 +151,14 @@ void main() {
     expect(find.text('home'), findsOneWidget);
     router.go('/details');
     await tester.pumpAndSettle();
-    await send(tester, cubit.openDetails);
+    await send(tester, TestIntent.openDetails);
     expect(find.text('screen', skipOffstage: false), findsNWidgets(2));
   });
 
   testWidgets('stops handling events after dispose', (tester) async {
     await pumpApp(tester);
     await tester.pumpWidget(const SizedBox());
-    await send(tester, cubit.ping);
+    await send(tester, TestIntent.ping);
     expect(pings, 0);
   });
 }

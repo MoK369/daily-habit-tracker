@@ -64,9 +64,11 @@ class AppTheme {
 
     OutlineInputBorder inputBorder(Color color, [double width = 1]) =>
         OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(color: color, width: width),
         );
+
+    final textTheme = ThemeData(brightness: brightness).textTheme;
 
     return ThemeData(
       useMaterial3: true,
@@ -80,6 +82,11 @@ class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
+        titleTextStyle: textTheme.headlineMedium?.copyWith(
+          fontWeight: FontWeight.w600,
+          fontSize: 24,
+          color: primaryText,
+        ),
       ),
       cardTheme: CardThemeData(
         color: appColors.habitSurface,
@@ -111,11 +118,17 @@ class AppTheme {
         color: primary,
         linearTrackColor: appColors.progressTrack,
       ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size.fromHeight(52),
+          shape: const StadiumBorder(),
+        ),
+      ),
       inputDecorationTheme: InputDecorationTheme(
         border: inputBorder(border),
         enabledBorder: inputBorder(border),
         focusedBorder: inputBorder(primary, 2),
-        errorBorder: inputBorder(error),
+        errorBorder: inputBorder(error, 2),
         focusedErrorBorder: inputBorder(error, 2),
       ),
       dialogTheme: DialogThemeData(

@@ -166,9 +166,16 @@ lib/
 │       │   └── usecases/
 │       │
 │       └── presentation/
-│           ├── cubit/
-│           ├── screens/
-│           └── widgets/
+│           ├── widgets/            # widgets shared by several screens
+│           ├── home/
+│           │   ├── cubit/          # HomeCubit, HomeState, HomeIntent
+│           │   └── view/           # HomeScreen and its own widgets
+│           ├── add_habit/
+│           │   ├── cubit/          # AddHabitCubit, AddHabitState, AddHabitIntent
+│           │   └── view/
+│           └── edit_habit/
+│               ├── cubit/          # EditHabitCubit, EditHabitState, EditHabitIntent
+│               └── view/
 │
 └── main.dart
 ```
@@ -181,22 +188,27 @@ lib/
 
 Flutter Bloc (Cubit) for feature state, plus `provider` for simple view models / global app-level state (e.g. theme mode, locale) that doesn't need Bloc's event/state ceremony.
 
-### HabitsCubit Responsibilities
+### One Cubit per Screen
 
-- Load habits
-- Add habit
-- Edit habit
-- Delete habit
-- Toggle completion
-- Calculate streaks
-- Refresh when the day changes (Rule 5)
+Each screen has its own directory under `presentation/` with a `cubit/` and a `view/`.
+
+| Cubit            | Screen        | Responsibilities                                                                                                     |
+|------------------|---------------|----------------------------------------------------------------------------------------------------------------------|
+| `HomeCubit`      | Home          | Load habits, toggle completion, delete habit, show streaks, refresh on app resume and when the day changes (Rule 5) |
+| `AddHabitCubit`  | Add Habit     | Create a habit (validation, unique name)                                                                             |
+| `EditHabitCubit` | Edit Habit    | Load the habit by id, rename it (validation, unique name)                                                            |
+
+### MVI Pattern
+
+Cubits follow MVI (Model–View–Intent):
+
+- **Intent**: the view triggers every action by sending an intent (a sealed `XIntent` class) to the cubit's single public method, `onIntent`.
+- **Model**: the cubit handles each intent in a private handler and emits a new immutable state.
+- **View**: the screen renders the state and reacts to one-shot UI events (snackbars, navigation).
 
 ### States
 
-- `HabitsInitial`
-- `HabitsLoading`
-- `HabitsLoaded` — `List<Habit>`
-- `HabitsError` — `message`
+Each cubit has one immutable state class holding a `BaseState<T>` field (status initial/loading/success/failure, data, failure) per action, e.g. `HomeState.load`, `AddHabitState.save`.
 
 ---
 
@@ -482,7 +494,7 @@ The MVP is considered complete when:
 4. Implement local datasource.
 5. Implement repository.
 6. Create use cases.
-7. Implement Cubit.
+7. Implement each screen's cubit.
 8. Build Home Screen.
 9. Build Add/Edit Screen.
 10. Add streak calculation.

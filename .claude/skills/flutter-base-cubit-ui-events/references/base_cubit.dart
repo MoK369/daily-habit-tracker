@@ -6,9 +6,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../errors/app_failure.dart';
 import 'base_ui_event.dart';
 
-/// State is for rebuilds only; one-shot effects go through [uiEvents].
-abstract class BaseCubit<S, E extends BaseUiEvent> extends Cubit<S> {
+/// MVI: the UI sends intents [I] through [onIntent], the only public entry
+/// point. State is for rebuilds only; one-shot effects go through [uiEvents].
+abstract class BaseCubit<S, I, E extends BaseUiEvent> extends Cubit<S> {
   BaseCubit(super.initialState);
+
+  Future<void> onIntent(I intent);
 
   // Broadcast so a remounted screen can listen again.
   final StreamController<BaseUiEvent> _uiEventController =

@@ -13,10 +13,17 @@ final class Ping extends TestUiEvent {
 
 enum TestMessage implements UiMessage { saved }
 
-class TestCubit extends BaseCubit<int, TestUiEvent> {
+enum TestIntent { sendAll }
+
+class TestCubit extends BaseCubit<int, TestIntent, TestUiEvent> {
   TestCubit() : super(0);
 
-  void sendAll() {
+  @override
+  Future<void> onIntent(TestIntent intent) async => switch (intent) {
+    TestIntent.sendAll => _sendAll(),
+  };
+
+  void _sendAll() {
     emitUiEvent(const Ping());
     showSuccess(TestMessage.saved);
     showInfo(TestMessage.saved);
@@ -52,12 +59,12 @@ void main() {
         isA<NavigateBack>().having((e) => e.result, 'result', true),
       ]),
     );
-    cubit.sendAll();
+    await cubit.onIntent(TestIntent.sendAll);
     await expectation;
   });
 
-  test('does not change state when sending UI events', () {
-    cubit.sendAll();
+  test('does not change state when sending UI events', () async {
+    await cubit.onIntent(TestIntent.sendAll);
     expect(cubit.state, 0);
   });
 
@@ -65,13 +72,13 @@ void main() {
     final done = expectLater(cubit.uiEvents, emitsDone);
     await cubit.close();
     await done;
-    expect(cubit.sendAll, returnsNormally);
+    await expectLater(cubit.onIntent(TestIntent.sendAll), completes);
   });
 
   test('supports more than one listener', () async {
     final first = expectLater(cubit.uiEvents, emits(isA<Ping>()));
     final second = expectLater(cubit.uiEvents, emits(isA<Ping>()));
-    cubit.sendAll();
+    await cubit.onIntent(TestIntent.sendAll);
     await Future.wait([first, second]);
   });
 }

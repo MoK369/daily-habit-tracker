@@ -121,14 +121,14 @@ final class _HabitsStateCopyWith implements HabitsStateCopyWith<HabitsState> {
 emit(state.copyWith(load: state.load.copyWith(status: BaseStatus.loading, failure: null)));
 ```
 
-When the same nesting repeats, add a private helper to the cubit (`void _emitLoad(BaseState<List<Habit>> load) => emit(state.copyWith(load: load));`). Always build the next state from the current `state`, never from a stale copy held across an `await`.
+Write the emit inline in the intent handler. Add a private helper (`void _emitLoad(BaseState<List<Habit>> load) => emit(state.copyWith(load: load));`) only when it keeps a handler within the 20-line limit (MVI rule: handlers stay flat). Always build the next state from the current `state`, never from a stale copy held across an `await`.
 
 ## Rebuild scoping
 
 Give each UI section a `BlocSelector` on its own field or getter:
 
 ```dart
-BlocSelector<HabitsCubit, HabitsState, BaseState<List<Habit>>>(
+BlocSelector<HomeCubit, HomeState, BaseState<List<Habit>>>(
   selector: (s) => s.load,
   builder: (context, load) => ...,
 )
